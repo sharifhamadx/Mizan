@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ميزان — لوحة التحليل المالي</title>
+<meta name="claude:search" content="ميزان لوحة تحليل مالي بالعربية. ترفع كشف حساب بصيغة Excel أو CSV فتصنف المصروفات تلقائيًا وتعرض الإيرادات والمصروفات حسب البند والشهر وتنبه إلى التكرار والمبالغ الغريبة. تعمل داخل المتصفح بواجهة هادئة تشبه دفتر الحسابات. تشبه أدوات المحاسبة الخفيفة ولوحات المصروفات.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#16202e;--mute:#5d6b7c;--line:#dde3ea;--acc:#0e6b5c;--acc2:#e3f1ee;--out:#b4472f;--warn:#fdf0d8;--warnt:#7a4a05;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--card:#18222f;--ink:#e8edf3;--mute:#98a6b6;--line:#2a3646;--acc:#4fc3ab;--acc2:#16322e;--out:#f08a6e;--warn:#3a2c0e;--warnt:#f2c879}}
+:root[data-theme="dark"]{--bg:#0f1620;--card:#18222f;--ink:#e8edf3;--mute:#98a6b6;--line:#2a3646;--acc:#4fc3ab;--acc2:#16322e;--out:#f08a6e;--warn:#3a2c0e;--warnt:#f2c879}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:2.4rem;font-weight:800;margin:8px 0 0;letter-spacing:-.5px}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:46ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+button,.btn{font:inherit;font-weight:500;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible+.btn{outline:3px solid var(--acc);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--mute);font-size:.9rem;margin:10px 0 0}
+#msg{color:var(--out);margin:10px 0 0;font-weight:500}
+#res{display:none}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{border-inline-start:4px solid var(--line);padding:4px 12px}
+.k b{display:block;font-size:1.6rem;font-weight:800}
+.k span{color:var(--mute);font-size:.9rem}
+.k.net{border-color:var(--acc)}.k.net b{color:var(--acc)}.k.o{border-color:var(--out)}.k.o b{color:var(--out)}
+.bar{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:.95rem}
+.tr{background:var(--acc2);border-radius:6px;height:14px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.tr i.o{background:var(--out)}
+.bar em{font-style:normal;text-align:start;font-weight:500}
+.mrow{margin:12px 0}.mrow>div:first-child{font-weight:500;margin-bottom:4px}
+.mrow .bar{grid-template-columns:50px 1fr 90px;margin:3px 0;font-size:.85rem;color:var(--mute)}
+.al{background:var(--warn);color:var(--warnt);border-radius:8px;padding:10px 12px;margin:8px 0}
+.ok{color:var(--acc);font-weight:500}
+.sc{overflow-x:auto;max-height:420px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:520px}
+th,td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--card);font-weight:800}
+td.n{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+td.n.out{color:var(--out)}td.n.in{color:var(--acc)}
+select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
+label.ck{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:.95rem}
+@media (max-width:520px){.bar{grid-template-columns:90px 1fr 70px;font-size:.85rem}h1{font-size:2rem}}
+@media print{body{background:#fff;color:#000}.np{display:none!important}.sc{max-height:none;overflow:visible}.card{break-inside:avoid;border-color:#bbb}}
+</style>
+</head>
+<body>
+<main>
+<h1>ميزان</h1>
+<p class="sub">ارفع كشف حساب منظمتك أو مبادرتك، وشاهد أين ذهبت الأموال وما الذي يستحق المراجعة.</p>
+
+<section class="card np">
+<div class="row">
+<label style="position:relative"><input type="file" id="f" accept=".xlsx,.xls,.csv"><span class="btn">اختر ملف Excel أو CSV</span></label>
+<button class="ghost" id="demo">جرّب بيانات تجريبية</button>
+</div>
+<p class="hint">الأعمدة المطلوبة: التاريخ، البيان، والمبلغ (أو مدين ودائن). تُعالج الملفات داخل متصفحك فقط ولا تُرسل إلى أي خادم.</p>
+<label class="ck" style="margin-top:10px"><input type="checkbox" id="pos"> المبالغ الموجبة في ملفي تعني مصروفات</label>
+<div id="msg" role="alert"></div>
+</section>
+
+<div id="res">
+<section class="card"><div class="hero" id="hero"></div></section>
+<section class="card"><h2>أين ذهبت المصروفات</h2><div id="cats"></div></section>
+<section class="card"><h2>الإيرادات والمصروفات شهريًا</h2><div id="mon"></div></section>
+<section class="card"><h2>تنبيهات للمراجعة</h2><div id="al"></div></section>
+<section class="card"><h2>كل الحركات</h2><p class="hint np" style="margin:0 0 8px">يمكنك تغيير تصنيف أي حركة، وستتحدث اللوحة فورًا. لحفظ التقرير بصيغة PDF استخدم تصدير ← PDF من أعلى الصفحة.</p><div class="sc"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>التصنيف</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</div>
+</main>
+<script>
+const CATS={'رواتب وأجور':/راتب|رواتب|أجر|اجور|أجور|salary|payroll|wage/i,'إيجار':/ايجار|إيجار|rent/i,'مواصلات ووقود':/مواصلات|وقود|بنزين|تاكسي|نقل|fuel|transport|uber/i,'اتصالات وإنترنت':/اتصال|انترنت|إنترنت|رصيد|internet|phone|mtn|zain/i,'كهرباء ومياه':/كهرباء|مياه|electric|water/i,'طعام وضيافة':/طعام|وجبة|وجبات|اكل|أكل|ضيافة|food|catering|lunch/i,'صحة وأدوية':/دواء|ادوية|أدوية|علاج|مستشفى|عيادة|medic|pharm|clinic/i,'مستلزمات ومطبوعات':/قرطاسية|طباعة|مطبوعات|ورق|مستلزمات|print|office|supplies/i,'تسويق وإعلان':/اعلان|إعلان|تسويق|ads|marketing|promo/i};
+const INC='إيرادات وتبرعات',ALL=[INC,...Object.keys(CATS),'أخرى'];
+const H={d:/تاريخ|date/i,s:/بيان|وصف|تفاصيل|description|desc|details|memo|narration/i,a:/مبلغ|قيمة|amount|value/i,db:/مدين|مصروف|debit|expense|withdraw/i,cr:/دائن|إيراد|ايراد|credit|income|deposit/i};
+let raw=[],ov={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const dig=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.');
+const num=v=>{if(typeof v==='number')return v;if(v==null||v==='')return 0;let s=dig(v).replace(/[^0-9.\-()]/g,'');const g=/^\(.*\)$/.test(s);s=s.replace(/[()]/g,'');const n=parseFloat(s);return isNaN(n)?0:(g?-n:n)};
+const pd=v=>{if(v instanceof Date)return isNaN(v)?null:v;if(typeof v==='number'&&v>20000&&v<80000)return new Date(Math.round((v-25569)*864e5));if(!v)return null;const s=dig(v).trim();const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);const d=new Date(s);return isNaN(d)?null:d};
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const catOf=s=>{for(const k in CATS)if(CATS[k].test(s))return k;return'أخرى'};
+const msg=t=>{$('msg').textContent=t};
+
+function load(aoa){
+  aoa=aoa.filter(r=>r&&r.some(c=>c!==''&&c!=null));
+  if(aoa.length<2){msg('الملف فارغ أو لا يحتوي على حركات.');return}
+  const h=aoa[0].map(x=>String(x==null?'':x)),f=re=>h.findIndex(x=>re.test(x));
+  let c={d:f(H.d),s:f(H.s),a:f(H.a),db:f(H.db),cr:f(H.cr)};
+  if(c.d<0&&c.s<0&&c.a<0&&c.db<0)c={d:0,s:1,a:2,db:-1,cr:-1};
+  raw=aoa.slice(1).map(r=>({d:c.d>=0?pd(r[c.d]):null,s:c.s>=0&&r[c.s]!=null?String(r[c.s]).trim():'',a:c.a>=0?num(r[c.a]):0,db:c.db>=0?num(r[c.db]):0,cr:c.cr>=0?num(r[c.cr]):0,dc:c.db>=0||c.cr>=0})).filter(x=>x.a||x.db||x.cr);
+  if(!raw.length){msg('لم أجد عمود مبلغ. تأكد أن الصف الأول يحتوي على عناوين مثل: التاريخ، البيان، المبلغ.');return}
+  ov={};msg('');render();$('res').style.display='block';$('hero').scrollIntoView({behavior:'smooth'});
+}
+function build(){const po=$('pos').checked;return raw.map((r,i)=>{let amt,type;
+  if(r.dc&&!r.a){if(r.db){amt=Math.abs(r.db);type='out'}else{amt=Math.abs(r.cr);type='in'}}
+  else{amt=Math.abs(r.a);type=(po?r.a>0:r.a<0)?'out':'in'}
+  return{i,d:r.d,s:r.s,amt,type,cat:ov[i]||(type==='in'?INC:catOf(r.s))}})}
+
+function render(){
+  const t=build(),out=t.filter(x=>x.type==='out'),inc=t.filter(x=>x.type==='in');
+  const sum=a=>a.reduce((s,x)=>s+x.amt,0),O=sum(out),I=sum(inc),N=I-O;
+  $('hero').innerHTML=`<div class="k net"><b>${N<0?'−':''}${fmt(Math.abs(N))}</b><span>الرصيد الصافي</span></div><div class="k"><b>${fmt(I)}</b><span>إجمالي الإيرادات</span></div><div class="k o"><b>${fmt(O)}</b><span>إجمالي المصروفات</span></div><div class="k"><b>${t.length}</b><span>عدد الحركات</span></div>`;
+  const bc={};out.forEach(x=>bc[x.cat]=(bc[x.cat]||0)+x.amt);
+  const cs=Object.entries(bc).sort((a,b)=>b[1]-a[1]),cm=cs.length?cs[0][1]:1;
+  $('cats').innerHTML=cs.length?cs.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div class="tr"><i class="o" style="width:${v/cm*100}%"></i></div><em>${fmt(v)} <small>(${Math.round(v/O*100)}%)</small></em></div>`).join(''):'<p class="hint">لا توجد مصروفات.</p>';
+  const bm={};t.forEach(x=>{const k=x.d?x.d.getFullYear()+'-'+p2(x.d.getMonth()+1):'غير محدد';bm[k]=bm[k]||{i:0,o:0};bm[k][x.type==='in'?'i':'o']+=x.amt});
+  const ms=Object.entries(bm).sort(),mx=Math.max(1,...ms.flatMap(([,v])=>[v.i,v.o]));
+  $('mon').innerHTML=ms.map(([k,v])=>`<div class="mrow"><div>${k}</div><div class="bar"><span>إيراد</span><div class="tr"><i style="width:${v.i/mx*100}%"></i></div><em>${fmt(v.i)}</em></div><div class="bar"><span>مصروف</span><div class="tr"><i class="o" style="width:${v.o/mx*100}%"></i></div><em>${fmt(v.o)}</em></div></div>`).join('');
+  const al=[],seen={};
+  t.forEach(x=>{const k=[x.d&&x.d.toDateString(),x.s.toLowerCase(),x.amt,x.type].join('|');(seen[k]=seen[k]||[]).push(x)});
+  Object.values(seen).filter(g=>g.length>1).forEach(g=>al.push(`تكرار محتمل: ${g[0].s||'بدون بيان'} بمبلغ ${fmt(g[0].amt)} ظهر ${g.length} مرات.`));
+  if(out.length>=8){const m=O/out.length,sd=Math.sqrt(out.reduce((s,x)=>s+(x.amt-m)**2,0)/out.length);out.filter(x=>x.amt>m+2.5*sd).forEach(x=>al.push(`مبلغ كبير بشكل غير معتاد: ${x.s||'بدون بيان'} بقيمة ${fmt(x.amt)} (متوسط المصروف ${fmt(m)}).`))}
+  const nd=t.filter(x=>!x.s).length;if(nd)al.push(`${nd} حركة بدون بيان. أضف وصفًا ليفهمها المانح والمراجع.`);
+  if(N<0)al.push(`المصروفات أكبر من الإيرادات بمقدار ${fmt(-N)}.`);
+  const oth=bc['أخرى']||0;if(O&&oth/O>.25)al.push(`بند «أخرى» يمثل ${Math.round(oth/O*100)}% من المصروفات. صنّف حركاته من الجدول لتحصل على صورة أوضح.`);
+  $('al').innerHTML=al.length?al.map(a=>`<div class="al">${esc(a)}</div>`).join(''):'<p class="ok">لم أجد ما يستدعي التنبيه.</p>';
+  const opts=c=>ALL.map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('');
+  $('tb').innerHTML=t.map(x=>`<tr><td>${x.d?ymd(x.d):'—'}</td><td>${esc(x.s)||'—'}</td><td class="n ${x.type}">${x.type==='out'?'−':'+'}${fmt(x.amt)}</td><td><select data-i="${x.i}" aria-label="التصنيف">${opts(x.cat)}</select></td></tr>`).join('');
+}
+$('tb').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null){ov[i]=e.target.value;render()}});
+$('pos').addEventListener('change',()=>{if(raw.length)render()});
+$('f').addEventListener('change',e=>{
+  const fl=e.target.files[0];if(!fl)return;
+  if(typeof XLSX==='undefined'){msg('تعذّر تحميل مكتبة قراءة الملفات. تحقق من الاتصال وأعد المحاولة.');return}
+  const r=new FileReader();
+  r.onload=()=>{try{const wb=XLSX.read(r.result,{type:'array',codepage:65001,cellDates:true});load(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}))}catch(x){msg('تعذّرت قراءة الملف. استخدم ملف Excel أو CSV صالحًا.')}};
+  r.readAsArrayBuffer(fl);
+});
+$('demo').addEventListener('click',()=>{
+  const S=[['2026-08-03','تبرعات شهرية من المغتربين',15000],['2026-08-05','إيجار المقر',-3500],['2026-08-07','رواتب المنسقين',-6000],['2026-08-12','وجبات ورشة التدريب',-900],['2026-08-18','رصيد اتصالات وإنترنت',-600],
+  ['2026-09-02','منحة صغيرة من جهة مانحة',12000],['2026-09-05','إيجار المقر',-3500],['2026-09-07','رواتب المنسقين',-6000],['2026-09-10','طباعة مطبوعات الحملة',-450],['2026-09-10','طباعة مطبوعات الحملة',-450],['2026-09-15','مواصلات زيارة ميدانية',-700],['2026-09-22','أدوية للحملة الصحية',-800],
+  ['2026-10-01','تبرعات شهرية',9000],['2026-10-05','إيجار المقر',-3500],['2026-10-07','رواتب المنسقين',-6000],['2026-10-12','إعلان ممول على فيسبوك',-650],['2026-10-20','شراء أجهزة حاسوب',-22000],['2026-10-25','وقود سيارة المبادرة',-550],
+  ['2026-11-02','تبرعات شهرية',14000],['2026-11-05','إيجار المقر',-3500],['2026-11-07','رواتب المنسقين',-6000],['2026-11-09','',-300]];
+  $('pos').checked=false;load([['التاريخ','البيان','المبلغ'],...S]);
+});
+</script>
+</body>
+</html>
